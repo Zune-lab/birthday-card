@@ -133,7 +133,7 @@ if(navigator.mediaDevices&&window.isSecureContext){
     const buf=new Uint8Array(a.fftSize),t0=Date.now();let w=0,alive=true;mic.textContent='Thổi mạnh vào máy nè…';
     stopMic=msg=>{alive=false;stopMic=null;micW=0;stream.getTracks().forEach(k=>k.stop());c.close();mic.textContent=msg;was&&Music.set(true)};
     const listen=()=>{if(!alive)return;a.getByteTimeDomainData(buf);let s=0;buf.forEach(x=>s+=((x-128)/128)**2);
-      const r=Math.sqrt(s/buf.length);w+=(Math.max(0,Math.min(1,(r-.06)/.2))-w)*.3;micW=w>.12?w:0;dir=-1;loop();
+      const r=Math.sqrt(s/buf.length);w+=(Math.max(0,Math.min(1,(r-.1)/.18))-w)*.3;micW=w>.12?w:0;dir=-1;loop();
       if(Date.now()-t0>9000||S[i].id!=='scake'||blown)stopMic(blown?MICTXT:'🎤 thử lại');else requestAnimationFrame(listen)};
     listen();
   };
