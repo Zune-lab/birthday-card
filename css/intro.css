@@ -1,0 +1,33 @@
+#intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;background:radial-gradient(#fff 5px,transparent 6px) 0 0/44px 44px #ffdbe8;color:#1f3bd1;transition:opacity .6s,visibility 0s .6s;cursor:pointer}
+#intro.bye{opacity:0;visibility:hidden}
+#intro h2{margin:0 0 104px;font:400 clamp(36px,10vw,56px)/1.15 'Gochi Hand','Pangolin',cursive;transform:rotate(-3deg);text-shadow:3px 4px 0 #fff}
+#intro p{margin:0;font-size:19px;background:#fffdf6;border:3px solid #1f3bd1;border-radius:30px;padding:8px 22px;box-shadow:4px 5px 0 rgba(31,59,209,.25)}
+#intro b{position:absolute;font:34px/1 serif;color:#ff6f91;animation:float 3s ease-in-out infinite;pointer-events:none}
+#intro b:nth-of-type(3n){color:#2f5bff}#intro b:nth-of-type(3n+2){color:#ffb000}
+.env{position:relative;width:min(80vw,320px);aspect-ratio:3/2;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;animation:drop 1s cubic-bezier(.22,1.3,.36,1) backwards,float 3s 1s ease-in-out infinite}
+.env i{position:absolute;inset:0;display:block;font-style:normal}
+.env i svg{display:block;width:100%;height:100%;overflow:visible}
+.pup{position:absolute;right:2%;bottom:88%;width:40%;rotate:8deg;transition:translate .6s,rotate .6s}
+.env .card{z-index:1;inset:9% 8%;background:#fff;border:3px solid #1f3bd1;border-radius:14px;display:grid;place-content:center;font:400 32px 'Gochi Hand','Pangolin',cursive;transition:translate .8s .55s cubic-bezier(.22,1.3,.36,1)}
+.env .front{z-index:2}
+.env .flap{z-index:3;transform-origin:50% 2%;transition:transform .6s,z-index 0s .3s}
+.env .seal{z-index:4;inset:auto;left:50%;top:58%;width:78px;translate:-50% -50%;animation:beat 1.2s ease-in-out infinite;transition:scale .35s,opacity .35s}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .card{translate:0 -68%}
+.env.open .seal{scale:1.9;opacity:0}
+.env.open .pup{translate:22% -6%;rotate:-6deg}
+@keyframes float{50%{translate:0 -10px}}
+.balloon{position:fixed;bottom:-120px;width:46px;height:58px;border-radius:50%;z-index:40;pointer-events:none}
+.balloon::after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:54px;background:#1f3bd1}
+body.locked #s0 *{animation-play-state:paused!important}
+@keyframes drop{from{opacity:0;translate:0 -50vh;rotate:-12deg}}
+@keyframes beat{50%{scale:1.12}}
+@media(prefers-reduced-motion:reduce){#intro *,.env{animation:none!important;transition:none!important}}
+/* cùng nét vẽ rung với các trang trong thiệp */
+#intro{background:inherit}
+#intro h2{color:#2f5bff;text-shadow:3px 4px 0 #cfe0ff;filter:url(#wob-t)}
+#intro p{position:relative;background:none;border:0;box-shadow:none;color:#1f3bd1}
+#intro b .g{font-size:32px}
+.env .back svg,.env .front svg,.env .flap svg{filter:url(#wob-a) drop-shadow(3px 4px 0 rgba(31,59,209,.18))}
+.env .seal svg,.pup{filter:url(#wob-b)}
+.env .card{background:#fffdf6;filter:url(#wob-t)}
