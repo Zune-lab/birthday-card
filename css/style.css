@@ -77,9 +77,7 @@ body{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://w
 /* màn quà: bố cục dán chồng, mọi thứ nằm trong một khung tỉ lệ cố định */
 #s2::before{content:"";position:absolute;inset:-80px;background:radial-gradient(circle,var(--ink) 2px,transparent 3px) 0 0/54px 54px;opacity:.09;translate:calc(var(--px)*-26px) calc(var(--py)*-26px);animation:drift 14s linear infinite}
 #ttl{font-size:clamp(26px,5vw,42px);color:var(--hl);min-height:1.3em;margin:0;transform:rotate(-2deg);filter:url(#wob-t)}
-.collage{position:relative;container-type:inline-size;width:min(90vw,560px,calc((100vh - 250px)/1.1));aspect-ratio:1/1.1}
-.collage>*{position:absolute}
-.paper{left:0;top:9%;width:68%;padding:5cqw 4.5cqw 4cqw;text-align:left;font-size:clamp(12.5px,3.3cqw,19px);line-height:1.5;transform:rotate(-1.5deg);transform-origin:top center}
+.paper{position:relative;width:min(88vw,410px);padding:1.15em 1.2em .9em;text-align:left;font-size:clamp(14.5px,1.2vw + 10px,19px);line-height:1.5;transform:rotate(-1.5deg);transform-origin:top center}
 .paper p{margin:0 0 .5em}
 .paper p:first-of-type{font-family:'Gochi Hand','Pangolin',cursive;font-size:1.2em;line-height:1.1;color:var(--hl);margin-bottom:.3em}
 .ln{display:block}
@@ -87,17 +85,14 @@ body{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://w
 .mk{display:inline-block;padding:0 .2em;margin:0 -.2em;background:linear-gradient(transparent 52%,var(--bl) 52%) no-repeat 0 0/100% 100%}
 .paper .sg{text-align:right;font-family:'Gochi Hand','Pangolin',cursive;font-size:1.2em;margin:.3em 0 0}
 .sg .w:last-child{color:var(--tomato)}
-.pl2{right:0;top:0;width:35%;aspect-ratio:1/1.2;--fill:#fffdf6;--r:6deg;transform:rotate(6deg)}
-.pl2 .ph{position:absolute;inset:2cqw 2cqw 7cqw;width:auto;height:auto}
-.gift{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2cqw}
-.gb{left:3%;bottom:0}.gc{right:5%;bottom:0}
-.gift .g{font-size:clamp(50px,17cqw,96px)}
-.gift .art{width:clamp(80px,27cqw,150px)}
-.gift:hover .g,.gift:hover .art{transform:rotate(-6deg) scale(1.06)}
-.lbl{padding:3px 12px;font-size:clamp(11px,2.5cqw,14px);--fill:var(--cream);white-space:nowrap}
+.gift{position:relative;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;touch-action:manipulation}
+.gifts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2vh;width:min(94vw,900px)}
+@media(min-width:760px) and (min-aspect-ratio:1/1){.gifts{flex-direction:row;gap:7vw}}
+.gift .art{width:clamp(120px,min(42vw,25vh),250px)}
+#s2>.dd,#s2>.stk{display:none}   /* trang quà chỉ còn thư + bánh, bỏ sticker/hoa lá cho đỡ rối */
+.lbl{padding:3px 14px;font-size:clamp(14px,1.4vw + 9px,18px);--fill:var(--cream);white-space:nowrap}
 .btn{font:inherit;cursor:pointer}
 .link{font:inherit;cursor:pointer;background:none;border:0;color:inherit;text-decoration:underline}
-#toFinal{font-size:18px;padding:8px 22px;border:0;background:none;--fill:var(--tomato);color:#fff}
 
 .heartwrap{position:relative;isolation:isolate;width:min(58vw,300px,42vh);aspect-ratio:1;will-change:transform}
 .heartwrap::before,.heartwrap::after{content:"";position:absolute;clip-path:url(#heart)}
@@ -149,21 +144,17 @@ body{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://w
 #s2.on .paper .w{animation:ink .45s calc(1.2s + var(--w)*45ms) both}
 #s2.on .mk{animation:mark 1s 1.4s both}
 #s2.on .sg .w:last-child{animation:ink .45s calc(1.2s + var(--w)*45ms) both,beat 1.5s 4.2s infinite}
-#s2.on .pl2{animation:pin .8s cubic-bezier(.2,1.4,.4,1) 3s both,hang 6s 4.2s ease-in-out infinite}
-#s2.on .gift{animation:rise .8s calc(3.3s + var(--d)*.3s) both}
-#s2.on .gift .g,#s2.on .gift .art{animation:wig 3s ease-in-out 5.5s infinite}
-#s2.on #toFinal:not([hidden]){animation:pop .7s both}
+#s2.on .gift{animation:rise .8s 3s both}
+#s2.on .gift:not(.done) .art{animation:wig 3s ease-in-out 5s infinite}
 #s3.on .heartwrap{animation:pop 1s .7s both,beat 1.6s 1.8s infinite}
 #s3.on .fin span{animation-delay:calc(var(--i)*70ms + 1.6s)}
 /* ---- animation phần tử ---- */
 .hint svg{animation:poke 1.6s ease-in-out infinite}
 .ph:not(.has) .g2{animation:peek 2.6s ease-in-out infinite}
-.ph,.nav button,#toFinal,.link{transition:scale .18s cubic-bezier(.3,1.6,.5,1);touch-action:manipulation}
-.ph:active,.nav button:active,#toFinal:active,.link:active{scale:.88}
+.ph,.nav button,.link{transition:scale .18s cubic-bezier(.3,1.6,.5,1);touch-action:manipulation}
+.ph:active,.nav button:active,.link:active{scale:.88}
 .gift{touch-action:manipulation}
-.gift .g,.gift .art{transition:transform .3s,scale .18s cubic-bezier(.3,1.6,.5,1)}
-.gift:active .g,.gift:active .art{scale:.88}
-#s2.on .gift.jel .g,#s2.on .gift.jel .art{animation:jelly .6s cubic-bezier(.3,1.4,.5,1)}
+.gift .art{transition:transform .3s,scale .18s cubic-bezier(.3,1.6,.5,1)}
 .dsp.boing{animation:boing .6s cubic-bezier(.3,1.6,.5,1)}
 .tw{position:absolute;z-index:2;color:var(--c,var(--butter));font-size:var(--s,22px);line-height:1;pointer-events:none;animation:twinkle 2.4s var(--dl,0s) ease-in-out infinite}
 #ttl.typing::after{content:"";display:inline-block;width:3px;height:.9em;margin-left:3px;background:currentColor;vertical-align:-.1em;animation:blink .6s steps(1) infinite}

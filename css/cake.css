@@ -9,8 +9,12 @@
 .ck.glow .gl:not(.off){opacity:1}
 .screen:not(.on) .gl{animation-play-state:paused}
 @keyframes glflick{50%{scale:.86}}
-/* ngọn lửa nghiêng theo hơi thổi (--wind 0..1, do micro điều khiển) */
-.ck .lp{rotate:calc(var(--wind,0)*-24deg)}
+/* ngọn lửa nghiêng và bị ép thấp theo hơi thổi (--wind 0..1, --dir = hướng gió) */
+.ck .lp{rotate:calc(var(--wind,0)*var(--dir,1)*34deg);scale:calc(1 - var(--wind,0)*.18) calc(1 - var(--wind,0)*.34)}
+/* tàn lửa đỏ trên bấc sau khi tắt */
+.ck .em{position:absolute;z-index:2;width:7px;height:7px;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(#ffe9a8,#ff8a3c 60%,#ff5a4a);box-shadow:0 0 9px 3px rgba(255,138,60,.75)}
+.ck .em.go{animation:ember 2s ease-out both}
+@keyframes ember{0%{opacity:1;scale:1}55%{opacity:.8;scale:.8}100%{opacity:0;scale:.2}}
 /* tắt từng cây nến (component dùng class .off, ô quà nhỏ vẫn dùng .out như cũ) */
 .lp.off{transform:scale(0,.1);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
 .lp.off .fl{animation-play-state:paused}
@@ -31,27 +35,32 @@ body.flick #night{animation:bulb 1.1s linear}
 .cs-m{margin:0;min-height:1.5em;max-width:84vw;font-size:clamp(15px,4vw,21px);line-height:1.35}
 .sw{animation:fade .6s both}
 .cs-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;min-height:46px}
-#csBlow,#csNext{font:inherit;cursor:pointer;font-size:18px;padding:8px 22px;border:0;background:none;color:#fff}
-#csBlow{--fill:#2f5bff}
+#csNext{font:inherit;cursor:pointer;font-size:18px;padding:8px 22px;border:0;background:none;color:#fff}
 #csNext{--fill:var(--tomato)}
-#scake.on #csNext:not([hidden]),#scake.on #csBlow:not([hidden]){animation:pop .7s both}
+#scake.on #csNext:not([hidden]){animation:pop .7s both}
 #scake.on .mic:not([hidden]){animation:pop .7s .1s both}
 
 .cakebtn{position:relative;isolation:isolate;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;
   transition:filter .7s,scale .18s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
-.cakebtn:active{scale:.95}
+.cakebtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cakebtn:active{scale:.97}
 #scake .art{width:clamp(190px,min(58vw,40vh),340px)}
 /* vầng sáng ấm trải ra khung cảnh */
 .cakebtn::before{content:"";position:absolute;z-index:-1;left:50%;top:15%;width:270%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .7s;
   background:radial-gradient(closest-side,rgba(255,192,92,.45) 0,rgba(255,150,60,.16) 50%,rgba(255,150,60,0) 100%)}
-.cakebtn.glow::before{opacity:1;animation:warm 1.6s ease-in-out infinite}
-@keyframes warm{50%{opacity:.78}}
+.cakebtn.glow::before{opacity:var(--lit,1);animation:warm 1.6s ease-in-out infinite}
+@keyframes warm{50%{scale:.93}}
 
 /* ---- ban đêm: chữ sáng lên, bánh chìm xuống trừ chỗ có nến ---- */
 body.dark #scake{--ink:#fffdf6;--hl:#ffe08a;color:#fffdf6}
 body.dark .cs-t{text-shadow:3px 4px 0 rgba(0,0,0,.5)}
 body.dark .cakebtn{filter:brightness(.5)}
-body.dark .cakebtn.glow{filter:brightness(.95)}
+body.dark .cakebtn.glow{filter:brightness(calc(.5 + var(--lit,1)*.45))}
 body.dark #scake .mic{background:#fffdf6}
 
 @media(prefers-reduced-motion:reduce){.ck .gl,.cakebtn.glow::before,body.flick #night{animation:none!important}}
+
+/* ---- sao lấp lánh chỉ hiện khi tắt đèn ---- */
+#scake>.stars{position:absolute;inset:0;z-index:0;pointer-events:none}
+#scake .stars .tw{visibility:hidden;z-index:0}
+body.dark #scake .stars .tw{visibility:visible}

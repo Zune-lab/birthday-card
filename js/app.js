@@ -22,14 +22,13 @@ document.addEventListener('click',e=>{
   if(!e.isTrusted||e.target.closest('button,.ph,input,canvas'))return;
   go(e.clientX<innerWidth/2?i-1:i+1);
 });
-$('#again').onclick=()=>{go(0);dispatchEvent(new Event('restart'))};$('#toFinal').onclick=()=>go(IDX('sal'));
+$('#again').onclick=()=>{go(0);dispatchEvent(new Event('restart'))};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
 let x0=null,y0=0;addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&!e.target.closest('.ph,canvas'))go(i+(dx<0?1:-1))},{passive:true});
 
 /* ---- quà ---- */
 const jel=b=>{b.classList.add('jel');setTimeout(()=>b.classList.remove('jel'),650)};
-$('#gBq').onclick=e=>{jel(e.currentTarget);const r=e.currentTarget.querySelector('.g').getBoundingClientRect();hearts(r.left+r.width/2,r.top+r.height*.3)};
 $('#gCake').onclick=()=>{jel($('#gCake'));setTimeout(()=>go(IDX('scake')),380)};   /* bánh có màn riêng: xem js/cake.js */
 
 /* ---- chạm vào tên/lời chúc thì tựa như bị bóp nảy; lấp lánh quanh trái tim ---- */
