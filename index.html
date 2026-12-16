@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/intro.css">
 <link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/cake.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -24,6 +25,7 @@
 </svg>
 
 <div id="iris"></div>
+<div id="night" aria-hidden="true"></div>
 
 <section class="screen on" id="s0">
   <p class="cap">Thiệp chúc<br>sinh nhật online</p>
@@ -58,6 +60,13 @@
   <button class="btn hd" id="toFinal" hidden>xem tiếp nè ✦</button>
 </section>
 
+<section class="screen" id="scake">
+  <h2 class="dsp cs-t" id="csT">Bánh của Trinh nè!</h2>
+  <button class="cakebtn" id="bigCake" aria-label="Thổi nến"><div class="art" data-art="cake"></div></button>
+  <p class="cs-m" id="csM">&nbsp;</p>
+  <div class="cs-act"><button class="btn hd" id="csBlow" hidden>thổi nến nè 💨</button><button class="btn hd" id="csNext" hidden>xem tiếp nè ✦</button></div>
+</section>
+
 <section class="screen" id="sal">
   <h2 class="dsp mini">Album của Trinh</h2>
   <div class="album"></div>
@@ -83,6 +92,7 @@
 <script src="js/setup.js"></script>
 <script src="js/effects.js"></script>
 <script src="js/app.js"></script>
+<script src="js/cake.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/extras.js"></script>
 </body>

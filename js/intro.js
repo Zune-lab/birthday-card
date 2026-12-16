@@ -18,11 +18,30 @@ const balloons=()=>{if(RM)return;for(let k=0;k<10;k++){
   b.animate([{transform:'translate(0,0) rotate(-6deg)'},{transform:`translate(${(rnd()-.5)*90}px,${-innerHeight-260}px) rotate(6deg)`}],
     {duration:3200+rnd()*2200,delay:rnd()*600,easing:'ease-in',fill:'forwards'}).onfinish=()=>b.remove();
 }};
+/* thiệp trồi lên khỏi phong bì rồi BUNG RỘNG DẦN thành trang bìa (không cắt phụt như trước) */
+const reveal=()=>{document.body.classList.remove('locked');balloons();confetti(.6)};
+function morph(){
+  const c=o.querySelector('.card'),r=c.getBoundingClientRect(),m=document.createElement('div');
+  m.id='morph';m.innerHTML=`<span>${c.textContent}</span>`;
+  const box=(l,t,w,h)=>({left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
+  Object.assign(m.style,box(r.left,r.top,r.width,r.height));
+  document.body.append(m);c.style.visibility='hidden';
+  o.classList.add('melt');                                   /* chữ, phong bì, hoa lá mờ dần */
+  const W=document.documentElement.clientWidth,H=innerHeight,
+  grow=m.animate([
+    {...box(r.left,r.top,r.width,r.height),borderRadius:'14px',borderColor:'#1f3bd1',backgroundColor:'#fffdf6'},
+    {...box(0,0,W,H),borderRadius:'0px',borderColor:'rgba(31,59,209,0)',backgroundColor:'#fff3d6'}
+  ],{duration:1400,easing:'cubic-bezier(.66,0,.22,1)',fill:'forwards'});
+  m.firstChild.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'});
+  grow.onfinish=()=>{
+    o.remove();m.style.zIndex=29;reveal();                   /* trang đã phủ kín: bỏ intro, bìa bắt đầu hiện, lớp phủ tan dần */
+    m.animate([{opacity:1},{opacity:0}],{duration:700,easing:'ease-out',fill:'forwards'}).onfinish=()=>m.remove()}
+}
 o.addEventListener('click',e=>{
   e.stopPropagation();if(used)return;used=true;
   o.querySelector('.env').classList.add('open');navigator.vibrate&&navigator.vibrate(20);
-  setTimeout(()=>{o.classList.add('bye');document.body.classList.remove('locked');balloons();confetti(.6);
-    setTimeout(()=>o.remove(),700)},RM?100:1700);
+  if(RM)setTimeout(()=>{o.classList.add('bye');reveal();setTimeout(()=>o.remove(),700)},100);
+  else setTimeout(morph,1500);                               /* đợi nắp mở + thiệp trồi lên xong */
 });
 o.addEventListener('touchend',e=>e.stopPropagation());
 })();

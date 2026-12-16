@@ -31,3 +31,12 @@ body.locked #s0 *{animation-play-state:paused!important}
 .env .back svg,.env .front svg,.env .flap svg{filter:url(#wob-a) drop-shadow(3px 4px 0 rgba(31,59,209,.18))}
 .env .seal svg,.pup{filter:url(#wob-b)}
 .env .card{background:#fffdf6;filter:url(#wob-t)}
+
+/* ---- morph: thiệp bung ra thành trang bìa ---- */
+#morph{position:fixed;z-index:51;display:grid;place-content:center;overflow:hidden;pointer-events:none;border:3px solid #1f3bd1;border-radius:14px;background:#fffdf6;color:#1f3bd1;font:400 32px 'Gochi Hand','Pangolin',cursive}
+#morph span{white-space:nowrap}
+#intro .env{transition:opacity .7s .1s,scale 1s cubic-bezier(.4,0,.2,1)}
+#intro.melt{cursor:default}
+#intro.melt :is(h2,p,b){opacity:0;transition:opacity .5s}
+#intro.melt .env{opacity:0;scale:.86}
+@media(prefers-reduced-motion:reduce){#morph{display:none}}

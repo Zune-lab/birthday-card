@@ -39,24 +39,6 @@ function set(v){on=v;disc.classList.toggle('play',on);clearTimeout(timer);
   if(!on){song.pause();return}
   if(noFile)box();else song.play().catch(()=>{if(noFile)return;set(false)})}
 disc.onclick=()=>set(!on);
+window.Music={get on(){return on},set};   /* cake.js dùng để tạm tắt nhạc khi nghe micro */
 $('#intro')&&$('#intro').addEventListener('click',()=>set(true),{once:true});
-
-/* ---- thổi nến bằng micro (cần https hoặc localhost); chạm bánh vẫn thổi được ---- */
-if(navigator.mediaDevices&&window.isSecureContext){
-  const b=document.createElement('button');b.className='mic';b.textContent='🎤 thổi bằng micro';
-  $('#toFinal').before(b);
-  b.onclick=async()=>{
-    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}})}catch{b.textContent='Chạm vào bánh để thổi nha';return}
-    const was=on;set(false);
-    const c=new (window.AudioContext||window.webkitAudioContext)(),a=c.createAnalyser();c.createMediaStreamSource(stream).connect(a);
-    const buf=new Uint8Array(a.fftSize),start=Date.now();let hit=0;b.textContent='Thổi mạnh vào máy nè…';
-    const stop=msg=>{stream.getTracks().forEach(t=>t.stop());c.close();b.textContent=msg;was&&set(true)};
-    const listen=()=>{a.getByteTimeDomainData(buf);let s=0;buf.forEach(x=>s+=((x-128)/128)**2);
-      hit=Math.sqrt(s/buf.length)>.22?hit+1:0;
-      if(hit>6){if(!$('#gCake .art').classList.contains('out'))$('#gCake').click();stop('Nến tắt rồi ✦')}
-      else if(Date.now()-start>8000||i!==2)stop('🎤 thử lại');
-      else requestAnimationFrame(listen)};
-    listen();
-  };
-}
 })();

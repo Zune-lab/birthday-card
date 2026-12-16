@@ -8,19 +8,21 @@ function openIris(open){
     iris.style.cssText=`width:${2*r}px;height:${2*r}px;left:${lt.x-r}px;top:${lt.y-r}px`;void iris.offsetWidth}
   iris.classList.toggle('open',open)}
 function go(n){
+  if(document.body.classList.contains('dark'))return;   /* đang tắt đèn: phải thổi nến mới đi tiếp được */
   if(n<0||n>=S.length){bump(n<0?1:-1);return}   /* chạm biên: trang rung nhẹ như dây thun */
   i=n;clearInterval(tm);$('#ttl').classList.remove('typing');
   S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('prev',k<i);s.classList.toggle('next',k>i)});
   D.forEach((d,k)=>d.classList.toggle('on',k===i));
   const blue=S[i].classList.contains('blue');openIris(blue);tc.content=blue?'#3558ff':'#fff3d6';
-  paint();if(i===2)typeTitle();const end=S.length-1;if(i===end)setTimeout(()=>i===end&&confetti(),900)}
+  paint();if(S[i].id==='s2')typeTitle();const end=S.length-1;if(i===end)setTimeout(()=>i===end&&confetti(),900);
+  dispatchEvent(new CustomEvent('screen',{detail:S[i].id}))}
 go(0);
 /* chạm nửa phải: tới, nửa trái: lùi */
 document.addEventListener('click',e=>{
   if(!e.isTrusted||e.target.closest('button,.ph,input,canvas'))return;
   go(e.clientX<innerWidth/2?i-1:i+1);
 });
-$('#again').onclick=()=>go(0);$('#toFinal').onclick=()=>go(3);
+$('#again').onclick=()=>{go(0);dispatchEvent(new Event('restart'))};$('#toFinal').onclick=()=>go(IDX('sal'));
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
 let x0=null,y0=0;addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&!e.target.closest('.ph,canvas'))go(i+(dx<0?1:-1))},{passive:true});
@@ -28,7 +30,7 @@ addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],
 /* ---- quà ---- */
 const jel=b=>{b.classList.add('jel');setTimeout(()=>b.classList.remove('jel'),650)};
 $('#gBq').onclick=e=>{jel(e.currentTarget);const r=e.currentTarget.querySelector('.g').getBoundingClientRect();hearts(r.left+r.width/2,r.top+r.height*.3)};
-$('#gCake').onclick=()=>{jel($('#gCake'));const a=$('#gCake .art'),off=!a.classList.contains('out');a.classList.toggle('out',off);$('#cl').textContent=off?'Điều ước thành thật nha!':'Thổi nến nè';if(off){confetti();$('#toFinal').hidden=false}};
+$('#gCake').onclick=()=>{jel($('#gCake'));setTimeout(()=>go(IDX('scake')),380)};   /* bánh có màn riêng: xem js/cake.js */
 
 /* ---- chạm vào tên/lời chúc thì tựa như bị bóp nảy; lấp lánh quanh trái tim ---- */
 $$('#s1 .dsp,#s3 .dsp').forEach(h=>h.addEventListener('click',()=>{h.classList.remove('boing');void h.offsetWidth;h.classList.add('boing');h.closest('#s3')&&confetti(.5)}));

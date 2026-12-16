@@ -1,0 +1,374 @@
+From dc7437a48eeb268ee1ea97944ac2ae69f9e4a2f2 Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Wed, 16 Dec 2026 12:48:45 +0000
+Subject: [PATCH] =?UTF-8?q?Intro=20morph=20v=C3=A0o=20b=C3=ACa;=20b=C3=A1n?=
+ =?UTF-8?q?h=20th=C3=A0nh=20component=20ri=C3=AAng,=20m=C3=A0n=20t?=
+ =?UTF-8?q?=E1=BA=AFt=20=C4=91=C3=A8n=20th=E1=BB=95i=20n=E1=BA=BFn=20r?=
+ =?UTF-8?q?=E1=BB=93i=20b=E1=BA=ADt=20=C4=91=C3=A8n?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ css/cake.css  |  57 ++++++++++++++++++++++++++++
+ css/intro.css |   9 +++++
+ index.html    |  10 +++++
+ js/app.js     |   8 ++--
+ js/cake.js    | 102 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ js/extras.js  |  20 +---------
+ js/intro.js   |  23 +++++++++++-
+ js/setup.js   |   3 +-
+ 8 files changed, 206 insertions(+), 26 deletions(-)
+ create mode 100644 css/cake.css
+ create mode 100644 js/cake.js
+
+diff --git a/css/cake.css b/css/cake.css
+new file mode 100644
+index 0000000..3df4d6f
+--- /dev/null
++++ b/css/cake.css
+@@ -0,0 +1,57 @@
++/* =====================================================================
++   CAKE: component bánh + màn tắt đèn / bật đèn
++   ===================================================================== */
++
++/* ---- component bánh: quầng sáng quanh ngọn nến (chỉ hiện khi phòng tối) ---- */
++.ck .gl{position:absolute;z-index:0;width:64%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;
++  background:radial-gradient(circle,rgba(255,226,130,.8) 0,rgba(255,176,64,.3) 30%,rgba(255,150,40,0) 62%);
++  opacity:0;transition:opacity .5s;animation:glflick .8s var(--dl,0s) ease-in-out infinite}
++.ck.glow .gl:not(.off){opacity:1}
++.screen:not(.on) .gl{animation-play-state:paused}
++@keyframes glflick{50%{scale:.86}}
++/* ngọn lửa nghiêng theo hơi thổi (--wind 0..1, do micro điều khiển) */
++.ck .lp{rotate:calc(var(--wind,0)*-24deg)}
++/* tắt từng cây nến (component dùng class .off, ô quà nhỏ vẫn dùng .out như cũ) */
++.lp.off{transform:scale(0,.1);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
++.lp.off .fl{animation-play-state:paused}
++.sm.go{animation:smoke 1.5s ease-out both}
++
++/* ---- lớp "tắt đèn": phủ lên mọi trang, chỉ màn bánh nằm trên nó ---- */
++#night{position:fixed;inset:0;z-index:22;pointer-events:none;opacity:0;
++  background:radial-gradient(ellipse at 50% 44%,#1b2266 0,#0b1036 46%,#05071d 100%);
++  transition:opacity .6s cubic-bezier(.7,0,1,.6)}
++body.dark #night{opacity:.97}
++body.flick #night{animation:bulb 1.1s linear}
++@keyframes bulb{0%{opacity:.97}10%{opacity:.2}18%{opacity:.85}30%{opacity:.08}42%{opacity:.55}58%{opacity:.04}100%{opacity:0}}
++
++/* ---- màn bánh ---- */
++#scake{z-index:23;gap:2.6vh}
++#scake .dd,#scake .stk{display:none}
++.cs-t{font-size:clamp(34px,8vw,64px);min-height:1.1em}
++.cs-m{margin:0;min-height:1.5em;max-width:84vw;font-size:clamp(15px,4vw,21px);line-height:1.35}
++.sw{animation:fade .6s both}
++.cs-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;min-height:46px}
++#csBlow,#csNext{font:inherit;cursor:pointer;font-size:18px;padding:8px 22px;border:0;background:none;color:#fff}
++#csBlow{--fill:#2f5bff}
++#csNext{--fill:var(--tomato)}
++#scake.on #csNext:not([hidden]),#scake.on #csBlow:not([hidden]){animation:pop .7s both}
++#scake.on .mic:not([hidden]){animation:pop .7s .1s both}
++
++.cakebtn{position:relative;isolation:isolate;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;
++  transition:filter .7s,scale .18s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
++.cakebtn:active{scale:.95}
++#scake .art{width:clamp(190px,min(58vw,40vh),340px)}
++/* vầng sáng ấm trải ra khung cảnh */
++.cakebtn::before{content:"";position:absolute;z-index:-1;left:50%;top:15%;width:270%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .7s;
++  background:radial-gradient(closest-side,rgba(255,192,92,.45) 0,rgba(255,150,60,.16) 50%,rgba(255,150,60,0) 100%)}
++.cakebtn.glow::before{opacity:1;animation:warm 1.6s ease-in-out infinite}
++@keyframes warm{50%{opacity:.78}}
++
++/* ---- ban đêm: chữ sáng lên, bánh chìm xuống trừ chỗ có nến ---- */
++body.dark #scake{--ink:#fffdf6;--hl:#ffe08a;color:#fffdf6}
++body.dark .cs-t{text-shadow:3px 4px 0 rgba(0,0,0,.5)}
++body.dark .cakebtn{filter:brightness(.5)}
++body.dark .cakebtn.glow{filter:brightness(.95)}
++body.dark #scake .mic{background:#fffdf6}
++
++@media(prefers-reduced-motion:reduce){.ck .gl,.cakebtn.glow::before,body.flick #night{animation:none!important}}
+diff --git a/css/intro.css b/css/intro.css
+index 3b554b3..2db0adc 100644
+--- a/css/intro.css
++++ b/css/intro.css
+@@ -31,3 +31,12 @@ body.locked #s0 *{animation-play-state:paused!important}
+ .env .back svg,.env .front svg,.env .flap svg{filter:url(#wob-a) drop-shadow(3px 4px 0 rgba(31,59,209,.18))}
+ .env .seal svg,.pup{filter:url(#wob-b)}
+ .env .card{background:#fffdf6;filter:url(#wob-t)}
++
++/* ---- morph: thiệp bung ra thành trang bìa ---- */
++#morph{position:fixed;z-index:51;display:grid;place-content:center;overflow:hidden;pointer-events:none;border:3px solid #1f3bd1;border-radius:14px;background:#fffdf6;color:#1f3bd1;font:400 32px 'Gochi Hand','Pangolin',cursive}
++#morph span{white-space:nowrap}
++#intro .env{transition:opacity .7s .1s,scale 1s cubic-bezier(.4,0,.2,1)}
++#intro.melt{cursor:default}
++#intro.melt :is(h2,p,b){opacity:0;transition:opacity .5s}
++#intro.melt .env{opacity:0;scale:.86}
++@media(prefers-reduced-motion:reduce){#morph{display:none}}
+diff --git a/index.html b/index.html
+index 1a65860..5e3f97c 100644
+--- a/index.html
++++ b/index.html
+@@ -11,6 +11,7 @@
+ <link rel="stylesheet" href="css/style.css">
+ <link rel="stylesheet" href="css/intro.css">
+ <link rel="stylesheet" href="css/extras.css">
++<link rel="stylesheet" href="css/cake.css">
+ </head>
+ <body>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+@@ -24,6 +25,7 @@
+ </svg>
+ 
+ <div id="iris"></div>
++<div id="night" aria-hidden="true"></div>
+ 
+ <section class="screen on" id="s0">
+   <p class="cap">Thiệp chúc<br>sinh nhật online</p>
+@@ -58,6 +60,13 @@
+   <button class="btn hd" id="toFinal" hidden>xem tiếp nè ✦</button>
+ </section>
+ 
++<section class="screen" id="scake">
++  <h2 class="dsp cs-t" id="csT">Bánh của Trinh nè!</h2>
++  <button class="cakebtn" id="bigCake" aria-label="Thổi nến"><div class="art" data-art="cake"></div></button>
++  <p class="cs-m" id="csM">&nbsp;</p>
++  <div class="cs-act"><button class="btn hd" id="csBlow" hidden>thổi nến nè 💨</button><button class="btn hd" id="csNext" hidden>xem tiếp nè ✦</button></div>
++</section>
++
+ <section class="screen" id="sal">
+   <h2 class="dsp mini">Album của Trinh</h2>
+   <div class="album"></div>
+@@ -83,6 +92,7 @@
+ <script src="js/setup.js"></script>
+ <script src="js/effects.js"></script>
+ <script src="js/app.js"></script>
++<script src="js/cake.js"></script>
+ <script src="js/intro.js"></script>
+ <script src="js/extras.js"></script>
+ </body>
+diff --git a/js/app.js b/js/app.js
+index db3a51d..24fb77e 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -8,19 +8,21 @@ function openIris(open){
+     iris.style.cssText=`width:${2*r}px;height:${2*r}px;left:${lt.x-r}px;top:${lt.y-r}px`;void iris.offsetWidth}
+   iris.classList.toggle('open',open)}
+ function go(n){
++  if(document.body.classList.contains('dark'))return;   /* đang tắt đèn: phải thổi nến mới đi tiếp được */
+   if(n<0||n>=S.length){bump(n<0?1:-1);return}   /* chạm biên: trang rung nhẹ như dây thun */
+   i=n;clearInterval(tm);$('#ttl').classList.remove('typing');
+   S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('prev',k<i);s.classList.toggle('next',k>i)});
+   D.forEach((d,k)=>d.classList.toggle('on',k===i));
+   const blue=S[i].classList.contains('blue');openIris(blue);tc.content=blue?'#3558ff':'#fff3d6';
+-  paint();if(i===2)typeTitle();const end=S.length-1;if(i===end)setTimeout(()=>i===end&&confetti(),900)}
++  paint();if(S[i].id==='s2')typeTitle();const end=S.length-1;if(i===end)setTimeout(()=>i===end&&confetti(),900);
++  dispatchEvent(new CustomEvent('screen',{detail:S[i].id}))}
+ go(0);
+ /* chạm nửa phải: tới, nửa trái: lùi */
+ document.addEventListener('click',e=>{
+   if(!e.isTrusted||e.target.closest('button,.ph,input,canvas'))return;
+   go(e.clientX<innerWidth/2?i-1:i+1);
+ });
+-$('#again').onclick=()=>go(0);$('#toFinal').onclick=()=>go(3);
++$('#again').onclick=()=>{go(0);dispatchEvent(new Event('restart'))};$('#toFinal').onclick=()=>go(IDX('sal'));
+ addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+ let x0=null,y0=0;addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&!e.target.closest('.ph,canvas'))go(i+(dx<0?1:-1))},{passive:true});
+@@ -28,7 +30,7 @@ addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],
+ /* ---- quà ---- */
+ const jel=b=>{b.classList.add('jel');setTimeout(()=>b.classList.remove('jel'),650)};
+ $('#gBq').onclick=e=>{jel(e.currentTarget);const r=e.currentTarget.querySelector('.g').getBoundingClientRect();hearts(r.left+r.width/2,r.top+r.height*.3)};
+-$('#gCake').onclick=()=>{jel($('#gCake'));const a=$('#gCake .art'),off=!a.classList.contains('out');a.classList.toggle('out',off);$('#cl').textContent=off?'Điều ước thành thật nha!':'Thổi nến nè';if(off){confetti();$('#toFinal').hidden=false}};
++$('#gCake').onclick=()=>{jel($('#gCake'));setTimeout(()=>go(IDX('scake')),380)};   /* bánh có màn riêng: xem js/cake.js */
+ 
+ /* ---- chạm vào tên/lời chúc thì tựa như bị bóp nảy; lấp lánh quanh trái tim ---- */
+ $$('#s1 .dsp,#s3 .dsp').forEach(h=>h.addEventListener('click',()=>{h.classList.remove('boing');void h.offsetWidth;h.classList.add('boing');h.closest('#s3')&&confetti(.5)}));
+diff --git a/js/cake.js b/js/cake.js
+new file mode 100644
+index 0000000..c110a9d
+--- /dev/null
++++ b/js/cake.js
+@@ -0,0 +1,102 @@
++/* =====================================================================
++   CAKE — bánh là một thành phần riêng
++   1) Cake.mount(el)  : vẽ bánh vào el, trả về bộ điều khiển {blow, relight, glow, wind}
++   2) Màn #scake      : vào màn là TẮT ĐÈN, thổi nến xong mới BẬT ĐÈN lại
++   ===================================================================== */
++const Cake=(()=>{
++  /* markup bánh (SVG, 3 ngọn nến) */
++  const SVG=`<div class="ck"><svg class="cb" viewBox="0 0 120 120" fill="none" stroke="#1f3bd1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="108" rx="50" ry="7" fill="#cfe0ff"/><rect x="16" y="68" width="88" height="36" rx="8" fill="#ffc2d6"/><path d="M16 70H104V80q-11 10-22 0t-22 0-22 0-22 0Z" fill="#fffdf6"/><rect x="30" y="40" width="60" height="30" rx="7" fill="#ffe08a"/><path d="M30 48H90V54q-7.5 8-15 0t-15 0-15 0-15 0Z" fill="#ff8fb8"/><path d="M42 26V40M60 24V40M78 26V40M28 92l4 3M50 96l-3 4M72 93l4 3M90 97l-4 3"/></svg><svg class="cf2" viewBox="0 0 120 120" stroke="#1f3bd1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(42 25)"><g class="lp"><g class="fl" style="animation-delay:-.15s"><path d="M0 0C-5.5 0-6.5-6-3.5-10C-2-12-.6-14 .6-17C3-13 6.6-9 6-4.5C5.6-1.5 3 0 0 0Z" fill="#ffc83d"/><path d="M0-1.3C-2-1.3-2.7-4-1.3-6C-.6-7 0-8 .3-9.5C1.7-7.5 3-5.8 2.6-3.4C2.4-2.1 1.4-1.3 0-1.3Z" fill="#ff5a4a" stroke="none"/></g></g></g><g transform="translate(60 23) scale(1.12)"><g class="lp"><g class="fl" style="animation-delay:-.45s"><path d="M0 0C-5.5 0-6.5-6-3.5-10C-2-12-.6-14 .6-17C3-13 6.6-9 6-4.5C5.6-1.5 3 0 0 0Z" fill="#ffc83d"/><path d="M0-1.3C-2-1.3-2.7-4-1.3-6C-.6-7 0-8 .3-9.5C1.7-7.5 3-5.8 2.6-3.4C2.4-2.1 1.4-1.3 0-1.3Z" fill="#ff5a4a" stroke="none"/></g></g></g><g transform="translate(78 25) scale(-.95 .95)"><g class="lp"><g class="fl" style="animation-delay:-.3s"><path d="M0 0C-5.5 0-6.5-6-3.5-10C-2-12-.6-14 .6-17C3-13 6.6-9 6-4.5C5.6-1.5 3 0 0 0Z" fill="#ffc83d"/><path d="M0-1.3C-2-1.3-2.7-4-1.3-6C-.6-7 0-8 .3-9.5C1.7-7.5 3-5.8 2.6-3.4C2.4-2.1 1.4-1.3 0-1.3Z" fill="#ff5a4a" stroke="none"/></g></g></g><path class="sm" style="--k:0" pathLength="1" d="M42 14C38 11 46 8 42 5S39 0 42 -4"/><path class="sm" style="--k:1" pathLength="1" d="M60 14C56 11 64 8 60 5S57 0 60 -4"/><path class="sm" style="--k:2" pathLength="1" d="M78 14C74 11 82 8 78 5S75 0 78 -4"/></svg></div>`;
++  const FX=[35,50,65];   /* vị trí ngang (%) của 3 ngọn nến, để đặt quầng sáng */
++
++  function mount(el){
++    el.innerHTML=SVG;
++    const root=el.querySelector('.ck');
++    FX.forEach((x,k)=>{const g=document.createElement('i');g.className='gl';g.style.cssText=`left:${x}%;top:${k===1?12:14}%;--dl:-${(k*.27).toFixed(2)}s`;root.prepend(g)});
++    const lp=$$('.lp',root),sm=$$('.sm',root),gl=$$('.gl',root);
++    let lit=true,t=[];
++    return{
++      root,
++      get lit(){return lit},
++      glow:on=>root.classList.toggle('glow',on),                      /* quầng sáng quanh nến (khi phòng tối) */
++      wind:w=>root.style.setProperty('--wind',w.toFixed(2)),           /* 0..1: ngọn lửa nghiêng theo hơi thổi */
++      /* tắt lần lượt từng nến, khói bay lên; done() gọi khi khói tan */
++      blow(done){if(!lit)return;lit=false;root.style.setProperty('--wind',0);
++        [1,0,2].forEach((k,n)=>t.push(setTimeout(()=>{lp[k].classList.add('off');sm[k].classList.add('go');gl[k].classList.add('off')},180+n*190)));
++        t.push(setTimeout(()=>done&&done(),RM?200:1900))},
++      relight(){t.forEach(clearTimeout);t=[];lit=true;lp.forEach(p=>p.classList.remove('off'));sm.forEach(s=>s.classList.remove('go'));gl.forEach(g=>g.classList.remove('off'))}
++    }
++  }
++  return{mount}
++})();
++
++/* ---- mọi chỗ có data-art="cake" (bìa, ô quà, màn bánh) đều dùng chung component ---- */
++let bigCake;
++$$('[data-art]').forEach(e=>{const c=Cake.mount(e);if(e.closest('#bigCake'))bigCake=c});
++
++/* =====================================================================
++   MÀN BÁNH: tắt đèn -> ước -> thổi nến -> bật đèn
++   ===================================================================== */
++(()=>{
++const body=document.body,T=$('#csT'),M=$('#csM'),btn=$('#bigCake'),blowB=$('#csBlow'),nextB=$('#csNext'),thumb=$('#gCake .art');
++let blown=false,tm=[],stopMic=null,mic=null;
++const later=(f,ms)=>tm.push(setTimeout(f,ms)),clear=()=>{tm.forEach(clearTimeout);tm=[]};
++const dark=()=>body.classList.contains('dark');
++function say(t,m){T.textContent=t;M.textContent=m||'\u00a0';[T,M].forEach(e=>{e.classList.remove('sw');void e.offsetWidth;e.classList.add('sw')})}
++const lightMsg=()=>say('Điều ước sẽ thành thật nha!','chúc Trinh tuổi mới thật rực rỡ ✦');
++
++/* TẮT ĐÈN: cả nền, hoa lá, chấm trang... chìm hết, chỉ còn nến sáng */
++function lightsOff(){
++  if(blown||dark()||S[i].id!=='scake')return;
++  body.classList.add('dark');btn.classList.add('glow');bigCake.glow(true);tc.content='#070b2a';
++  say('Tắt đèn rồi nè…','Ước một điều thật xịn rồi thổi nến nha ✦');
++  blowB.hidden=false;mic&&(mic.hidden=false);navigator.vibrate&&navigator.vibrate(15)}
++
++/* BẬT ĐÈN: nhá nhá như bóng đèn rồi sáng hẳn */
++function lightsOn(){
++  body.classList.remove('dark');body.classList.add('flick');later(()=>body.classList.remove('flick'),1150);
++  btn.classList.remove('glow');bigCake.glow(false);tc.content='#fff3d6';
++  lightMsg();navigator.vibrate&&navigator.vibrate([12,40,12]);
++  later(()=>{nextB.hidden=false;confetti()},450)}
++
++function blow(){
++  if(blown)return;
++  if(!dark()){lightsOff();return}     /* chạm sớm thì tắt đèn luôn cho đỡ chờ */
++  blown=true;stopMic&&stopMic('🎤 thổi bằng micro');blowB.hidden=true;mic&&(mic.hidden=true);
++  say('Phù…','');btn.classList.remove('glow');
++  bigCake.blow(()=>{
++    thumb.classList.add('out');$('#cl').textContent='Điều ước thành thật nha!';$('#toFinal').hidden=false;
++    later(lightsOn,RM?100:1000)})}      /* giữ bóng tối một nhịp rồi mới bật đèn */
++
++function enter(){
++  clear();
++  if(blown){lightMsg();nextB.hidden=false;return}
++  say('Bánh của Trinh nè!','');nextB.hidden=true;blowB.hidden=true;mic&&(mic.hidden=true);
++  later(lightsOff,RM?300:1500)}
++function leave(){clear();stopMic&&stopMic('🎤 thổi bằng micro');body.classList.remove('dark','flick');btn.classList.remove('glow');bigCake.glow(false)}
++function restart(){blown=false;bigCake.relight();thumb.classList.remove('out');$('#cl').textContent='Thổi nến nè';$('#toFinal').hidden=true;nextB.hidden=true}
++
++addEventListener('screen',e=>e.detail==='scake'?enter():leave());
++addEventListener('restart',restart);
++btn.onclick=blow;blowB.onclick=blow;nextB.onclick=()=>go(IDX('sal'));
++
++/* ---- thổi nến bằng micro (cần https hoặc localhost); chạm bánh vẫn thổi được ---- */
++if(navigator.mediaDevices&&window.isSecureContext){
++  mic=document.createElement('button');mic.className='mic';mic.textContent='🎤 thổi bằng micro';mic.hidden=true;
++  blowB.before(mic);
++  mic.onclick=async()=>{
++    if(stopMic)return;
++    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}})}catch{mic.textContent='Chạm vào bánh để thổi nha';return}
++    const was=window.Music&&Music.on;was&&Music.set(false);   /* tạm tắt nhạc để micro khỏi nghe nhầm */
++    const c=new (window.AudioContext||window.webkitAudioContext)(),a=c.createAnalyser();c.createMediaStreamSource(stream).connect(a);
++    const buf=new Uint8Array(a.fftSize),t0=Date.now();let hit=0,w=0,alive=true;mic.textContent='Thổi mạnh vào máy nè…';
++    stopMic=msg=>{alive=false;stopMic=null;stream.getTracks().forEach(k=>k.stop());c.close();bigCake.wind(0);mic.textContent=msg;was&&Music.set(true)};
++    const listen=()=>{if(!alive)return;a.getByteTimeDomainData(buf);let s=0;buf.forEach(x=>s+=((x-128)/128)**2);
++      const r=Math.sqrt(s/buf.length);w+=(Math.min(1,r/.22)-w)*.25;bigCake.wind(w);   /* lửa nghiêng theo hơi thổi */
++      hit=r>.22?hit+1:0;
++      if(hit>6){stopMic('Nến tắt rồi ✦');blow()}
++      else if(Date.now()-t0>8000||S[i].id!=='scake')stopMic('🎤 thử lại');
++      else requestAnimationFrame(listen)};
++    listen();
++  };
++}
++})();
+diff --git a/js/extras.js b/js/extras.js
+index 6355d05..a85cca8 100644
+--- a/js/extras.js
++++ b/js/extras.js
+@@ -39,24 +39,6 @@ function set(v){on=v;disc.classList.toggle('play',on);clearTimeout(timer);
+   if(!on){song.pause();return}
+   if(noFile)box();else song.play().catch(()=>{if(noFile)return;set(false)})}
+ disc.onclick=()=>set(!on);
++window.Music={get on(){return on},set};   /* cake.js dùng để tạm tắt nhạc khi nghe micro */
+ $('#intro')&&$('#intro').addEventListener('click',()=>set(true),{once:true});
+-
+-/* ---- thổi nến bằng micro (cần https hoặc localhost); chạm bánh vẫn thổi được ---- */
+-if(navigator.mediaDevices&&window.isSecureContext){
+-  const b=document.createElement('button');b.className='mic';b.textContent='🎤 thổi bằng micro';
+-  $('#toFinal').before(b);
+-  b.onclick=async()=>{
+-    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}})}catch{b.textContent='Chạm vào bánh để thổi nha';return}
+-    const was=on;set(false);
+-    const c=new (window.AudioContext||window.webkitAudioContext)(),a=c.createAnalyser();c.createMediaStreamSource(stream).connect(a);
+-    const buf=new Uint8Array(a.fftSize),start=Date.now();let hit=0;b.textContent='Thổi mạnh vào máy nè…';
+-    const stop=msg=>{stream.getTracks().forEach(t=>t.stop());c.close();b.textContent=msg;was&&set(true)};
+-    const listen=()=>{a.getByteTimeDomainData(buf);let s=0;buf.forEach(x=>s+=((x-128)/128)**2);
+-      hit=Math.sqrt(s/buf.length)>.22?hit+1:0;
+-      if(hit>6){if(!$('#gCake .art').classList.contains('out'))$('#gCake').click();stop('Nến tắt rồi ✦')}
+-      else if(Date.now()-start>8000||i!==2)stop('🎤 thử lại');
+-      else requestAnimationFrame(listen)};
+-    listen();
+-  };
+-}
+ })();
+diff --git a/js/intro.js b/js/intro.js
+index 2ce03dc..85dade5 100644
+--- a/js/intro.js
++++ b/js/intro.js
+@@ -18,11 +18,30 @@ const balloons=()=>{if(RM)return;for(let k=0;k<10;k++){
+   b.animate([{transform:'translate(0,0) rotate(-6deg)'},{transform:`translate(${(rnd()-.5)*90}px,${-innerHeight-260}px) rotate(6deg)`}],
+     {duration:3200+rnd()*2200,delay:rnd()*600,easing:'ease-in',fill:'forwards'}).onfinish=()=>b.remove();
+ }};
++/* thiệp trồi lên khỏi phong bì rồi BUNG RỘNG DẦN thành trang bìa (không cắt phụt như trước) */
++const reveal=()=>{document.body.classList.remove('locked');balloons();confetti(.6)};
++function morph(){
++  const c=o.querySelector('.card'),r=c.getBoundingClientRect(),m=document.createElement('div');
++  m.id='morph';m.innerHTML=`<span>${c.textContent}</span>`;
++  const box=(l,t,w,h)=>({left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
++  Object.assign(m.style,box(r.left,r.top,r.width,r.height));
++  document.body.append(m);c.style.visibility='hidden';
++  o.classList.add('melt');                                   /* chữ, phong bì, hoa lá mờ dần */
++  const W=document.documentElement.clientWidth,H=innerHeight,
++  grow=m.animate([
++    {...box(r.left,r.top,r.width,r.height),borderRadius:'14px',borderColor:'#1f3bd1',backgroundColor:'#fffdf6'},
++    {...box(0,0,W,H),borderRadius:'0px',borderColor:'rgba(31,59,209,0)',backgroundColor:'#fff3d6'}
++  ],{duration:1400,easing:'cubic-bezier(.66,0,.22,1)',fill:'forwards'});
++  m.firstChild.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'});
++  grow.onfinish=()=>{
++    o.remove();m.style.zIndex=29;reveal();                   /* trang đã phủ kín: bỏ intro, bìa bắt đầu hiện, lớp phủ tan dần */
++    m.animate([{opacity:1},{opacity:0}],{duration:700,easing:'ease-out',fill:'forwards'}).onfinish=()=>m.remove()}
++}
+ o.addEventListener('click',e=>{
+   e.stopPropagation();if(used)return;used=true;
+   o.querySelector('.env').classList.add('open');navigator.vibrate&&navigator.vibrate(20);
+-  setTimeout(()=>{o.classList.add('bye');document.body.classList.remove('locked');balloons();confetti(.6);
+-    setTimeout(()=>o.remove(),700)},RM?100:1700);
++  if(RM)setTimeout(()=>{o.classList.add('bye');reveal();setTimeout(()=>o.remove(),700)},100);
++  else setTimeout(morph,1500);                               /* đợi nắp mở + thiệp trồi lên xong */
+ });
+ o.addEventListener('touchend',e=>e.stopPropagation());
+ })();
+diff --git a/js/setup.js b/js/setup.js
+index 9d0768c..bf954fb 100644
+--- a/js/setup.js
++++ b/js/setup.js
+@@ -1,7 +1,6 @@
+ const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],S=$$('.screen'),R=document.documentElement,
+ RM=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,m)=>Math.max(-m,Math.min(m,v)),rnd=Math.random;
+-const cake=`<div class="ck"><svg class="cb" viewBox="0 0 120 120" fill="none" stroke="#1f3bd1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="108" rx="50" ry="7" fill="#cfe0ff"/><rect x="16" y="68" width="88" height="36" rx="8" fill="#ffc2d6"/><path d="M16 70H104V80q-11 10-22 0t-22 0-22 0-22 0Z" fill="#fffdf6"/><rect x="30" y="40" width="60" height="30" rx="7" fill="#ffe08a"/><path d="M30 48H90V54q-7.5 8-15 0t-15 0-15 0-15 0Z" fill="#ff8fb8"/><path d="M42 26V40M60 24V40M78 26V40M28 92l4 3M50 96l-3 4M72 93l4 3M90 97l-4 3"/></svg><svg class="cf2" viewBox="0 0 120 120" stroke="#1f3bd1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(42 25)"><g class="lp"><g class="fl" style="animation-delay:-.15s"><path d="M0 0C-5.5 0-6.5-6-3.5-10C-2-12-.6-14 .6-17C3-13 6.6-9 6-4.5C5.6-1.5 3 0 0 0Z" fill="#ffc83d"/><path d="M0-1.3C-2-1.3-2.7-4-1.3-6C-.6-7 0-8 .3-9.5C1.7-7.5 3-5.8 2.6-3.4C2.4-2.1 1.4-1.3 0-1.3Z" fill="#ff5a4a" stroke="none"/></g></g></g><g transform="translate(60 23) scale(1.12)"><g class="lp"><g class="fl" style="animation-delay:-.45s"><path d="M0 0C-5.5 0-6.5-6-3.5-10C-2-12-.6-14 .6-17C3-13 6.6-9 6-4.5C5.6-1.5 3 0 0 0Z" fill="#ffc83d"/><path d="M0-1.3C-2-1.3-2.7-4-1.3-6C-.6-7 0-8 .3-9.5C1.7-7.5 3-5.8 2.6-3.4C2.4-2.1 1.4-1.3 0-1.3Z" fill="#ff5a4a" stroke="none"/></g></g></g><g transform="translate(78 25) scale(-.95 .95)"><g class="lp"><g class="fl" style="animation-delay:-.3s"><path d="M0 0C-5.5 0-6.5-6-3.5-10C-2-12-.6-14 .6-17C3-13 6.6-9 6-4.5C5.6-1.5 3 0 0 0Z" fill="#ffc83d"/><path d="M0-1.3C-2-1.3-2.7-4-1.3-6C-.6-7 0-8 .3-9.5C1.7-7.5 3-5.8 2.6-3.4C2.4-2.1 1.4-1.3 0-1.3Z" fill="#ff5a4a" stroke="none"/></g></g></g><path class="sm" style="--k:0" pathLength="1" d="M42 14C38 11 46 8 42 5S39 0 42 -4"/><path class="sm" style="--k:1" pathLength="1" d="M60 14C56 11 64 8 60 5S57 0 60 -4"/><path class="sm" style="--k:2" pathLength="1" d="M78 14C74 11 82 8 78 5S75 0 78 -4"/></svg></div>`;
+-$$('[data-art]').forEach(e=>e.innerHTML=cake);
++const IDX=id=>S.findIndex(x=>x.id===id);   /* tìm vị trí trang theo id (đừng dùng số cứng) */
+ $$('[data-split]').forEach(e=>{e.innerHTML=[...e.textContent].map((c,k)=>`<span style="--i:${k}">${c===' '?'&nbsp;':c}</span>`).join('')});
+ (()=>{let w=0;$$('.paper p').forEach(p=>{const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())ns.push(tw.currentNode);ns.forEach(n=>{if(!n.nodeValue.trim())return;const f=document.createDocumentFragment();n.nodeValue.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.append(' ');else{const s=document.createElement('span');s.className='w';s.style.setProperty('--w',w++);s.textContent=t;f.append(s)}});n.replaceWith(f)});w+=2})})();
+ (()=>{let d='',a=0;for(let y=24;y<=176;y+=11,a++){const w=Math.sqrt(Math.max(0,1-((y-100)/80)**2))*84,l=100-w,r=100+w;d+=a%2?`${d?'L':'M'}${r} ${y}L${l} ${y+5}`:`${d?'L':'M'}${l} ${y}L${r} ${y+5}`}$('#zig').setAttribute('d',d)})();
+-- 
+2.43.0
+
