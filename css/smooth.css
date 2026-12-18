@@ -1,0 +1,14 @@
+/* Mượt khi chuyển sang trang tắt đèn / trang xanh.
+   1) Không dùng filter: brightness() trên khối có lửa + quầng sáng đang chuyển động bên trong
+      (mỗi khung hình trình duyệt phải vẽ lại cả khối). Thay bằng làm mờ phần thân bánh trên nền tối.
+   2) Báo trước cho trình duyệt các lớp sắp đổi để không hụt khung hình lúc bấm tắt đèn.
+   3) Trang cũ không trượt + xoay phía sau (nó có rất nhiều nét rung), chỉ mờ đi. */
+.cakebtn{transition:scale .18s cubic-bezier(.3,1.6,.5,1)}
+body.dark .cakebtn,body.dark .cakebtn.glow{filter:none}
+.cakebtn .cb{transition:opacity .7s}
+body.dark .cakebtn .cb{opacity:calc(.5 + var(--lit,0)*.45)}
+#night{will-change:opacity}
+.cakebtn::before{will-change:transform,opacity}
+.calm .screen{transition-property:opacity,visibility}
+.calm .screen.prev,.calm .screen.next{transform:none}
+.screen:not(.on) .dd{will-change:auto}
