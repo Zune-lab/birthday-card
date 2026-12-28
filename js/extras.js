@@ -1,13 +1,14 @@
 (()=>{
-/* ---- album: bỏ images/album1.jpg … album4.jpg vào là tự thay hình tạm; sửa lời ở CAP ---- */
-const CAP=['Kỷ niệm số 1 ♡','Nụ cười này nè','Đi chơi vui ghê','Thêm nhiều ảnh nữa nha'];
-CAP.forEach((c,k)=>{
-  const b=document.createElement('button');b.className='pola';
-  b.innerHTML=`<span><img class="tam" src="images/s${k+1}.png" alt=""></span><span>${c}</span>`;
-  const real=new Image();real.onload=()=>{const m=b.querySelector('img');m.src=real.src;m.className=''};real.src=`images/album${k+1}.jpg`;
-  b.onclick=()=>b.classList.toggle('flip');
-  $('.album').append(b);
-});
+/* ---- ghép hình: lật 4 ảnh thành hình images/yt.jpg ---- */
+let pic='images/s1.png';const full=new Image();full.onload=()=>{pic=full.src;$$('.tile.flip').forEach(show)};full.src='images/yt.jpg';
+function show(t){const k=+t.dataset.k;t.style.background=`url(${pic}) ${k%2*100}% ${(k>>1)*100}%/200% 200% #fffdf6`}
+for(let k=0;k<4;k++){
+  const t=document.createElement('button');t.className='tile';t.dataset.k=k;t.setAttribute('aria-label','Lật mảnh '+(k+1));
+  const hide=()=>t.style.background=`url(images/s${k+2}.png) center/80% no-repeat #fffdf6`;hide();
+  t.onclick=()=>{if($('.album').classList.contains('done'))return;
+    t.animate([{scale:'0 1'},{scale:'1 1'}],300);t.classList.toggle('flip')?show(t):hide();
+    if($$('.tile.flip').length===4){$('.album').classList.add('done');confetti(.7)}};
+  $('.album').append(t)}
 
 /* ---- thẻ cào ---- */
 const cv=$('.scratch canvas'),g=cv.getContext('2d');
@@ -22,23 +23,19 @@ cv.onpointerup=cv.onpointercancel=()=>{down=false;if(opened)return;
   const d=g.getImageData(0,0,280,170).data;let n=0;for(let k=3;k<d.length;k+=64)if(!d[k])n++;
   if(n>d.length/64*.4){opened=true;cv.classList.add('done');confetti(.6)}};
 
-/* ---- nhạc: assets/music.mp3 nếu có, chưa có thì hộp nhạc Happy Birthday ---- */
-const disc=document.body.appendChild(Object.assign(document.createElement('button'),{id:'disc',textContent:'♪'}));
-disc.setAttribute('aria-label','Bật tắt nhạc');
-const song=new Audio('assets/music.mp3');song.loop=true;
-let noFile=false,on=false,ac,timer;song.onerror=()=>{noFile=true;if(on)box()};
-const NOTES=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
-function box(){
-  ac||(ac=new (window.AudioContext||window.webkitAudioContext)());ac.resume();clearTimeout(timer);
-  let k=0;const next=()=>{if(!on)return;const [f,d]=NOTES[k],t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();
-    o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+d*.6);
-    o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d*.6);
-    k=(k+1)%NOTES.length;timer=setTimeout(next,d*520+(k?0:1500))};next();
-}
-function set(v){on=v;disc.classList.toggle('play',on);clearTimeout(timer);
-  if(!on){song.pause();return}
-  if(noFile)box();else song.play().catch(()=>{if(noFile)return;set(false)})}
+/* ---- mixtape: bỏ nhạc vào assets/mix/1.mp3, 2.mp3, ... rồi sửa tên bài ở TAPE ---- */
+const TAPE=['Bài 1','Bài 2','Bài 3'];
+const mk=(id,txt,label)=>{const e=document.body.appendChild(Object.assign(document.createElement('button'),{id,textContent:txt}));e.setAttribute('aria-label',label);return e};
+const disc=mk('disc','♪','Bật tắt nhạc'),skip=mk('skip','⏭','Bài tiếp theo');
+const song=new Audio();let on=false,k=0,miss=0;
+const load=n=>{k=(n+TAPE.length)%TAPE.length;song.src=`assets/mix/${k+1}.mp3`;skip.title=TAPE[k]};load(0);
+const play=()=>song.play().catch(()=>{});
+song.onended=()=>{load(k+1);if(on)play()};
+song.onplaying=()=>miss=0;
+song.onerror=()=>{if(++miss<TAPE.length){load(k+1);if(on)play()}};
+function set(v){on=v;disc.classList.toggle('play',on);on?play():song.pause()}
 disc.onclick=()=>set(!on);
+skip.onclick=()=>{miss=0;load(k+1);set(true)};
 window.Music={get on(){return on},set};   /* cake.js dùng để tạm tắt nhạc khi nghe micro */
 $('#intro')&&$('#intro').addEventListener('click',()=>set(true),{once:true});
 })();

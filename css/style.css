@@ -1,4 +1,4 @@
-:root{--paper:#fff3d6;--ink:#1f3bd1;--on:#1f3bd1;--hl:#2f5bff;--deep:#3558ff;--sky:#cfe0ff;--tomato:#ff5a4a;--butter:#ffc83d;--pink:#ff8fb8;--mint:#2fc58f;--cream:#fffdf6;--bl:#ffe08a;--sh:rgba(31,59,209,.22);--px:0;--py:0;
+:root{--paper:#fff3d6;--ink:#1f3bd1;--on:#1f3bd1;--hl:#2f5bff;--deep:#5b8fd6;--sky:#cfe0ff;--tomato:#ff5a4a;--butter:#ffc83d;--pink:#ff8fb8;--mint:#2fc58f;--cream:#fffdf6;--bl:#ffe08a;--sh:rgba(31,59,209,.22);--px:0;--py:0;
 color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -42,7 +42,8 @@ body{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://w
 .blue .dsp{text-shadow:3px 4px 0 rgba(20,40,160,.45)}
 .dsp span{display:inline-block}
 .cap{font:italic 20px/1.2 'Playfair Display',Georgia,serif;margin:0}
-.hint{font-size:16px;margin:0;display:flex;gap:8px;align-items:center}
+.hint{font-size:16px;margin:0;position:relative}
+.hint svg{position:absolute;left:calc(100% + 8px);top:calc(50% - 14px)}
 .art{width:clamp(130px,27vw,220px)}
 .ck{position:relative}
 .ck svg{width:100%;height:auto;display:block}

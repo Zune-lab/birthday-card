@@ -1,1 +1,1 @@
-Bỏ file nhạc vào đây, đặt tên music.mp3
+Bỏ nhạc vào assets/mix/1.mp3, 2.mp3, 3.mp3

@@ -37,7 +37,7 @@ $$('[data-art]').forEach(e=>{const c=Cake.mount(e);if(e.closest('#bigCake'))bigC
    MÀN BÁNH
    ===================================================================== */
 (()=>{
-const body=document.body,T=$('#csT'),M=$('#csM'),btn=$('#bigCake'),nextB=$('#csNext'),thumb=$('#gCake .art'),gift=$('#gCake'),MICTXT='🎤 hoặc thổi vào micro';
+const body=document.body,T=$('#csT'),M=$('#csM'),btn=$('#bigCake'),nextB=$('#csNext'),thumb=$('#gCake .art'),gift=$('#gCake'),MICTXT='Hoặc thổi vào micro';
 let blown=false,tm=[],stopMic=null,mic=null;
 const later=(f,ms)=>tm.push(setTimeout(f,ms)),clear=()=>{tm.forEach(clearTimeout);tm=[]};
 const dark=()=>body.classList.contains('dark'),buzz=p=>navigator.vibrate&&navigator.vibrate(p);
@@ -130,11 +130,12 @@ if(navigator.mediaDevices&&window.isSecureContext){
     let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}})}catch{mic.textContent='Giữ vào bánh để thổi nha';return}
     const was=window.Music&&Music.on;was&&Music.set(false);   /* tạm tắt nhạc để micro khỏi nghe nhầm */
     const c=new (window.AudioContext||window.webkitAudioContext)(),a=c.createAnalyser();c.createMediaStreamSource(stream).connect(a);
-    const buf=new Uint8Array(a.fftSize),t0=Date.now();let w=0,alive=true;mic.textContent='Thổi mạnh vào máy nè…';
+    const buf=new Uint8Array(a.fftSize),t0=Date.now();let w=0,alive=true;mic.textContent='Thổi vào máy nè…';
     stopMic=msg=>{alive=false;stopMic=null;micW=0;stream.getTracks().forEach(k=>k.stop());c.close();mic.textContent=msg;was&&Music.set(true)};
     const listen=()=>{if(!alive)return;a.getByteTimeDomainData(buf);let s=0;buf.forEach(x=>s+=((x-128)/128)**2);
-      const r=Math.sqrt(s/buf.length);w+=(Math.max(0,Math.min(1,(r-.1)/.18))-w)*.3;micW=w>.12?w:0;dir=-1;loop();
-      if(Date.now()-t0>9000||S[i].id!=='scake'||blown)stopMic(blown?MICTXT:'🎤 thử lại');else requestAnimationFrame(listen)};
+      const r=Math.sqrt(s/buf.length);const f=Math.max(0,Math.min(1,(r-.06)/.12));w=f?Math.min(1,w+f*.03):Math.max(0,w-.02);   /* thổi đều hơi thì gió cộng dồn */
+      micW=w>.12?w:0;dir=-1;loop();
+      if(Date.now()-t0>12000||S[i].id!=='scake'||blown)stopMic(blown?MICTXT:'Thử lại micro');else requestAnimationFrame(listen)};
     listen();
   };
 }

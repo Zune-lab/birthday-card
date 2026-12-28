@@ -13,7 +13,7 @@ function go(n){
   i=n;clearInterval(tm);$('#ttl').classList.remove('typing');
   S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('prev',k<i);s.classList.toggle('next',k>i)});
   D.forEach((d,k)=>d.classList.toggle('on',k===i));
-  const blue=S[i].classList.contains('blue');openIris(blue);tc.content=blue?'#3558ff':'#fff3d6';
+  const blue=S[i].classList.contains('blue');openIris(blue);tc.content=blue?'#5b8fd6':'#fff3d6';
   paint();if(S[i].id==='s2')typeTitle();const end=S.length-1;if(i===end)setTimeout(()=>i===end&&confetti(),900);
   dispatchEvent(new CustomEvent('screen',{detail:S[i].id}))}
 go(0);

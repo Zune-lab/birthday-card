@@ -10,7 +10,9 @@ o.innerHTML=`<h2 class="dsp">Ting ting!<br>Trinh có thư nè</h2>
 <i class="flap">${V}<path d="M6 14Q4 3 22 3H278Q296 3 294 14L168 116Q150 130 132 116Z" fill="#ffe08a"/></svg></i>
 <i class="seal"><svg viewBox="0 0 80 72" stroke="#1f3bd1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 68C6 46-4 24 12 9C24-1 36 5 40 16C44 5 56-1 68 9C84 24 74 46 40 68Z" fill="#ff6f91"/><path d="M26 29v3M54 29v3M32 40q8 8 16 0" fill="none"/></svg></i></button>
 <p class="hd"><i class="tape"></i>chạm vào trái tim nha</p>`+DG.concat('🌸','✨').map((c,k)=>`<b style="left:${[6,80,4,83,5,78,24,66][k]}%;top:${[6,9,30,37,70,74,87,89][k]}%;animation-delay:-${k*.4}s"><span class="g ${['','wb','wc'][k%3]}" style="--c:${LC[k%5]}">${c}</span></b>`).join('');
-document.body.append(o);document.body.classList.add('locked');
+if(!RM)for(let k=0;k<30;k++){const c=o.appendChild(document.createElement('u'));
+  c.style.cssText=`left:${Math.random()*100}%;background:${['#ff5a4a','#ffc83d','#2f5bff','#2fc58f','#ff8fb8'][k%5]};animation-duration:${3+Math.random()*3}s;animation-delay:-${Math.random()*6}s`}
+document.body.append(o);document.body.classList.add('locked');document.documentElement.classList.remove('boot');
 let used=false;
 const balloons=()=>{if(RM)return;for(let k=0;k<10;k++){
   const b=document.body.appendChild(document.createElement('div'));b.className='balloon';
